@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: amorytech
+      POSTGRES_USER: amory
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-AmoryDbPass2026}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amory -d amorytech"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PROJECT_NAME: Amory Technology Digitization API
+      DATABASE_URL: postgresql+psycopg://amory:${POSTGRES_PASSWORD:-AmoryDbPass2026}@db:5432/amorytech
+      STORAGE_DIR: /app/storage
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+      SECRET_KEY: ${SECRET_KEY:-AmoryTechSecretKey2026SuperSecureRandomString64CharsLongForJWTAuth}
+      ENABLE_DEMO_SEED: ${ENABLE_DEMO_SEED:-false}
+      ADMIN_INITIAL_USERNAME: ${ADMIN_INITIAL_USERNAME:-admin}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-Amory@2026}
+    volumes:
+      - pdf_storage:/app/storage
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
+  pdf_storage:

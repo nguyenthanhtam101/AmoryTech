@@ -1,0 +1,17 @@
+# Node & Frontend
+node_modules/
+frontend/dist/
+.vite/
+
+# Python & Backend
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/storage/*
+!backend/storage/.gitkeep
+
+# Môi trường & IDE
+.env
+.env.local
+.DS_Store
